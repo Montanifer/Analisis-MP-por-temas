@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis de Tickets - Mercado Pago / Tiendanube</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f5f7; color: #1a1a1a; padding: 32px 24px; }
+  .page { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 40px 44px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+
+  /* Header */
+  .doc-header { border-bottom: 3px solid #4A4A8A; padding-bottom: 20px; margin-bottom: 28px; }
+  .doc-header h1 { font-size: 22px; font-weight: 700; color: #2E2E6E; margin-bottom: 4px; }
+  .doc-header .subtitle { font-size: 13px; color: #888; }
+
+  /* Metrics */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .metric { background: #f5f5f7; border-radius: 8px; padding: 14px 16px; }
+  .metric-label { font-size: 11px; color: #888; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .metric-value { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+  .metric-value.sm { font-size: 14px; padding-top: 4px; }
+
+  /* Section titles */
+  .section-title { font-size: 14px; font-weight: 700; color: #4A4A8A; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; border-left: 3px solid #4A4A8A; padding-left: 10px; }
+
+  /* Chart */
+  .chart-wrap { position: relative; width: 100%; height: 300px; margin-bottom: 16px; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 32px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid #e8e8ec; margin: 28px 0; }
+
+  /* Analysis text */
+  .analysis { margin-bottom: 28px; }
+  .analysis p { font-size: 14px; line-height: 1.75; color: #333; margin-bottom: 12px; }
+  .analysis p strong { color: #1a1a1a; }
+  .highlight-box { background: #f0f0f7; border-left: 3px solid #4A4A8A; border-radius: 0 6px 6px 0; padding: 14px 16px; margin-bottom: 12px; }
+  .highlight-box p { margin-bottom: 0; }
+
+  /* Key findings */
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  .finding-card { border: 1px solid #e0e0ea; border-radius: 8px; padding: 16px 18px; }
+  .finding-card .rank { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .finding-card .name { font-size: 15px; font-weight: 700; color: #2E2E6E; margin-bottom: 4px; }
+  .finding-card .pct { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .finding-card .desc { font-size: 12px; color: #666; line-height: 1.6; }
+  .card-1 .pct { color: #534AB7; }
+  .card-2 .pct { color: #1D9E75; }
+
+  /* Quick wins */
+  .qw-list { list-style: none; margin-bottom: 0; }
+  .qw-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; line-height: 1.6; color: #333; }
+  .qw-list li:last-child { border-bottom: none; }
+  .qw-tag { flex-shrink: 0; background: #4A4A8A; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-top: 2px; white-space: nowrap; }
+  .qw-tag.teal { background: #1D9E75; }
+
+  /* Footer */
+  .doc-footer { border-top: 1px solid #e8e8ec; padding-top: 14px; margin-top: 32px; display: flex; justify-content: space-between; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <h1>Análisis de Tickets de Soporte — Mercado Pago / Tiendanube</h1>
+    <div class="subtitle">Clasificación y detección de oportunidades de mejora &nbsp;·&nbsp; 233 tickets analizados &nbsp;·&nbsp; Junio 2026</div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Total tickets</div><div class="metric-value">233</div></div>
+    <div class="metric"><div class="metric-label">Categorías</div><div class="metric-value">9</div></div>
+    <div class="metric"><div class="metric-label">Tema principal</div><div class="metric-value sm">Cuotas / financiación</div></div>
+    <div class="metric"><div class="metric-label">Top 2 acumulado</div><div class="metric-value">54%</div></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="section-title">Distribución por tema de consulta</div>
+  <div class="chart-wrap">
+    <canvas id="mainChart" role="img" aria-label="Gráfico de barras horizontales de tickets por tema">Distribución: Cuotas 36.1%, Reembolsos 18%, Cobros 8.6%, Instalación 8.2%, Config avanzada 7.7%, Error checkout 7.7%, Cuenta MP 6%, Ventas 4.7%, Otros 2.1%, Comisiones 0.9%.</canvas>
+  </div>
+  <div class="legend" id="legend"></div>
+
+  <hr class="divider">
+
+  <!-- Analysis -->
+  <div class="section-title">Análisis de resultados</div>
+  <div class="analysis">
+    <p>El patrón es bastante claro: más de la mitad del volumen de soporte se concentra en dos temas puntuales y bien delimitados.</p>
+
+    <div class="highlight-box">
+      <p><strong>Tema dominante: Cuotas y financiación (36% — 84 tickets).</strong> Casi 4 de cada 10 consultas son sobre configuración de cuotas sin interés, cómo se muestran en el checkout, discrepancias entre lo configurado en MP y lo que se ve en la tienda, o cómo ocultarlas/mostrarlas según el template.</p>
+    </div>
+
+    <div class="highlight-box" style="border-color: #1D9E75; background: #f0faf6;">
+      <p><strong>Segundo puesto: Reembolsos y devoluciones (18% — 42 tickets).</strong> Consultas sobre cómo procesar reembolsos a compradores, cobros dobles, demoras en la acreditación del reintegro al cliente.</p>
+    </div>
+
+    <p>Los 8 grupos restantes se reparten relativamente parejo entre el 1% y el 9%, sin ninguno que se destaque como urgente después de los dos primeros.</p>
+  </div>
+
+  <!-- Key findings -->
+  <div class="section-title">Temas prioritarios</div>
+  <div class="findings">
+    <div class="finding-card card-1">
+      <div class="rank">1.° lugar</div>
+      <div class="name">Cuotas y financiación</div>
+      <div class="pct">36,1%</div>
+      <div class="desc">La mayoría de los casos muestran una desconexión entre la configuración en el panel de Mercado Pago y lo que se refleja en la tienda. Problema de sincronización y UX de configuración.</div>
+    </div>
+    <div class="finding-card card-2">
+      <div class="rank">2.° lugar</div>
+      <div class="name">Reembolsos y devoluciones</div>
+      <div class="pct">18,0%</div>
+      <div class="desc">Dos patrones: merchants que no conocen el proceso de devolución, y casos donde el reembolso fue emitido pero el comprador no recibe el dinero. Problema de información y visibilidad.</div>
+    </div>
+  </div>
+
+  <!-- Quick wins -->
+  <div class="section-title">Quick wins recomendados</div>
+  <ul class="qw-list">
+    <li>
+      <span class="qw-tag">Cuotas 36%</span>
+      <span>Mejorar la UX de configuración de cuotas y/o crear un artículo de ayuda muy visible. Muchos tickets son dudas repetidas sobre cuotas no visibles, diferencia entre configurar en MP vs en Tiendanube, o templates que no reflejan los cambios. Potencial: eliminar ~30 tickets por ciclo.</span>
+    </li>
+    <li>
+      <span class="qw-tag teal">Reembolsos 18%</span>
+      <span>Simplificar el flujo de devoluciones con un paso a paso contextual según el medio de pago, y mejorar la comunicación al merchant sobre el estado real del reintegro al comprador (timestamps, demoras esperadas). Potencial: eliminar ~20 tickets por ciclo.</span>
+    </li>
+    <li>
+      <span class="qw-tag" style="background:#378ADD;">Cobros 8,6%</span>
+      <span>Tercera prioridad: merchants que no entienden los plazos de acreditación de Mercado Pago. Un banner informativo en el panel con la fecha estimada de cobro reduciría significativamente estas consultas.</span>
+    </li>
+  </ul>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <span>Generado con Claude · Tiendanube Support Analysis</span>
+    <span>233 tickets · Junio 2026</span>
+  </div>
+
+</div>
+
+<script>
+const data = [
+  { label: 'Cuotas y financiación', count: 84, pct: 36.1, color: '#534AB7' },
+  { label: 'Reembolsos y devoluciones', count: 42, pct: 18.0, color: '#1D9E75' },
+  { label: 'Cobros y acreditación', count: 20, pct: 8.6, color: '#378ADD' },
+  { label: 'Instalación e integración', count: 19, pct: 8.2, color: '#D85A30' },
+  { label: 'Configuración avanzada', count: 18, pct: 7.7, color: '#888780' },
+  { label: 'Error en checkout/pago', count: 18, pct: 7.7, color: '#BA7517' },
+  { label: 'Cuenta y datos de MP', count: 14, pct: 6.0, color: '#D4537E' },
+  { label: 'Ventas y órdenes', count: 11, pct: 4.7, color: '#639922' },
+  { label: 'Otros / sin clasificar', count: 5, pct: 2.1, color: '#B4B2A9' },
+  { label: 'Comisiones y costos', count: 2, pct: 0.9, color: '#F09595' },
+];
+
+new Chart(document.getElementById('mainChart'), {
+  type: 'bar',
+  data: {
+    labels: data.map(d => d.label),
+    datasets: [{ data: data.map(d => d.pct), backgroundColor: data.map(d => d.color), borderRadius: 4, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => ` ${data[ctx.dataIndex].count} tickets (${data[ctx.dataIndex].pct}%)` } }
+    },
+    scales: {
+      x: { max: 42, ticks: { color: '#888', font: { size: 12 }, callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false } },
+      y: { ticks: { color: '#555', font: { size: 12 }, autoSkip: false }, grid: { display: false }, border: { display: false } }
+    }
+  }
+});
+
+const legend = document.getElementById('legend');
+data.forEach(d => {
+  const item = document.createElement('span');
+  item.className = 'legend-item';
+  item.innerHTML = `<span class="legend-dot" style="background:${d.color}"></span>${d.label}: <strong>${d.count}</strong>`;
+  legend.appendChild(item);
+});
+</script>
+</body>
+</html>
